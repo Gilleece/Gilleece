@@ -363,13 +363,23 @@ function wrap(text,max){
   if(line)out.push(line);
   return out;
 }
+// narrow the block as far as it goes without adding a line, so no word is left stranded
+function balance(text,max){
+  let best=wrap(text,max);
+  for(let m=max-8;m>max*.4;m-=8){
+    const t=wrap(text,m);
+    if(t.length>best.length)break;
+    best=t;
+  }
+  return best;
+}
 function setCaption(i){
   const r=rows[i], R=lensSize();
   cap.row=i; cap.t0=now;
   cap.fs=R>150?15:12; cap.lh=Math.round(cap.fs*1.65);
   ctx.font='700 '+cap.fs+'px '+MONO;
   cap.lines=[{s:pad2(i+1)+' /// '+r.host,tag:true}]
-    .concat(wrap(r.info,R*1.5).map(s=>({s})));
+    .concat(balance(r.info,R*1.5).map(s=>({s})));
   for(const l of cap.lines)l.w=ctx.measureText(l.s).width+14;
   cap.w=Math.max(...cap.lines.map(l=>l.w));
 }
